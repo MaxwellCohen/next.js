@@ -3757,7 +3757,7 @@ async function renderToStream(
     }
 
     const allCapturedErrors: Array<unknown> = []
-    const reportHTMLRenderError = createHTMLErrorHandler(
+    const htmlRendererErrorHandler = createHTMLErrorHandler(
       process.env.NODE_ENV === 'development',
       isBuildTimePrerendering,
       ctx.renderOpts.experimental.reactBrowserBailout,
@@ -3776,16 +3776,10 @@ async function renderToStream(
       renderOpts.experimental.htmlFirstFlight &&
       postponedState?.type !== DynamicState.DATA
     // Tells React when the HTML render that reads the tee is done (see
-    // `createHTMLFirstSignal`). It settles on every path: Fizz `onAllReady`
-    // resolves it; any Fizz `onError`, a shell error (the catch below) or an
-    // abort rejects it.
+    // `createHTMLFirstSignal`). Fizz `onAllReady` resolves it, also when a
+    // Suspense boundary errored or was aborted: React knows which boundaries
+    // the HTML lacks. A shell error (the catch below) rejects it.
     const htmlFirstSignal = useFlightTee ? createHTMLFirstSignal() : undefined
-    const htmlRendererErrorHandler: typeof reportHTMLRenderError = (
-      ...args
-    ) => {
-      htmlFirstSignal?.reject()
-      return reportHTMLRenderError(...args)
-    }
     const onHTMLAllReady = () => {
       htmlFirstSignal?.resolve()
       finishHtmlRender()

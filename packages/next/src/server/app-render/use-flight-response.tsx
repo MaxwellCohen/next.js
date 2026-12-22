@@ -189,10 +189,10 @@ export function createFlightTee(nonce: string | undefined): FlightTee {
 /**
  * HTML-first Flight: the `htmlFirst` option for a render that feeds SSR through
  * a tee. React keeps the render's byte stream open until it settles. Resolve it
- * when the HTML render that reads the tee is complete, and reject it when that
- * render failed or was aborted (any Fizz `onError`, a shell error), so React
- * writes the stubbed rows into the bytes. Settling twice is a no-op, so the
- * first outcome wins.
+ * when the HTML render that reads the tee is complete, so React writes the
+ * stubbed rows that the HTML lacks into the bytes, including those of Suspense
+ * boundaries that errored. Reject it when the shell failed, so React writes all
+ * of them. Settling twice is a no-op, so the first outcome wins.
  */
 export function createHTMLFirstSignal(): {
   signal: NonNullable<FlightRenderOptions['htmlFirst']>
